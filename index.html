@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoices">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --text:#1c2230; --muted:#667085; --border:#e2e5ec;
+  --accent:#1f6feb; --accent-text:#ffffff; --danger:#c0362c; --row-alt:#fafbfc;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151c; --surface:#1b2029; --text:#e8ebf2; --muted:#98a2b3; --border:#2c3342;
+    --accent:#4c8dff; --accent-text:#0b1020; --danger:#ff7b72; --row-alt:#1e2430;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+.spacer{flex:1}
+.sub{color:var(--muted);margin:2px 0 18px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--accent);border-color:transparent}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--danger)}
+button.small{padding:4px 9px;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:20px;margin-top:2px}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.toolbar input{max-width:280px}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface)}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);cursor:pointer;user-select:none;background:var(--row-alt)}
+th:hover{color:var(--text)}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.rowact{display:flex;gap:6px;justify-content:flex-end}
+.status{color:var(--muted);font-size:13px;margin:8px 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.err{color:var(--danger)}
+#loginView{max-width:380px;margin:12vh auto 0;padding:0 16px}
+[hidden]{display:none !important}
+.field{margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" hidden>
+  <div class="card">
+    <h1>Invoice Tracker</h1>
+    <p class="sub">Private. Sign in to continue.</p>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+    <div class="actions"><button class="primary" id="loginBtn">Sign in</button></div>
+    <div class="status err" id="loginMsg"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="wrap" id="appView" hidden>
+  <div class="head">
+    <h1>Invoice Tracker</h1>
+    <div class="spacer"></div>
+    <span class="sub" id="who" style="margin:0"></span>
+    <button class="small" id="logoutBtn">Sign out</button>
+  </div>
+  <p class="sub">Add invoices, search, sort and export to CSV.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+      <div><label for="fName">Name</label><input id="fName" type="text" placeholder="Customer / vendor"></div>
+      <div><label for="fBrand">Brand</label><input id="fBrand" type="text" placeholder="Brand"></div>
+      <div><label for="fPrice">Price</label><input id="fPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
+      <div><label for="fTotal">Total</label><input id="fTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveBtn">Add invoice</button>
+      <button id="cancelBtn" hidden>Cancel edit</button>
+      <span class="status err" id="formMsg"></span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>Invoices</span><b id="sCount">0</b></div>
+    <div class="stat"><span>Sum of totals</span><b id="sTotal">0.00</b></div>
+    <div class="stat"><span>Sum of prices</span><b id="sPrice">0.00</b></div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search name, brand, date…">
+    <div class="spacer"></div>
+    <button id="csvBtn">Export CSV</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-k="sno" class="num">S.no</th>
+          <th data-k="date">Date</th>
+          <th data-k="name">Name</th>
+          <th data-k="total" class="num">Total</th>
+          <th data-k="price" class="num">Price</th>
+          <th data-k="brand">Brand</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDpzKt5xljWz8Q1z_eDFRlRcRc1VyrmuGM",
+  authDomain: "purchase-invoice-b2ae1.firebaseapp.com",
+  projectId: "purchase-invoice-b2ae1",
+  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"
+};
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+let rows = [], editingId = null, pendingDeleteId = null;
+let sortKey = "sno", sortDir = "asc", query = "";
+let unsub = null, colRef = null, db = null;
+
+if (firebaseConfig.apiKey.startsWith("PASTE")) {
+  $("loginView").hidden = false;
+  $("loginMsg").textContent = "Firebase config is missing. Edit index.html and paste your web app config.";
+  $("loginBtn").disabled = true;
+  throw new Error("Firebase config not set");
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+};
+const money = n => Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const setStatus = (t,isErr) => { const s=$("status"); s.textContent=t||""; s.className="status"+(isErr?" err":""); };
+
+/* ---------- auth ---------- */
+async function login(){
+  $("loginMsg").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+  catch(e){ $("loginMsg").textContent = "Sign-in failed. Check email and password."; }
+}
+$("loginBtn").onclick = login;
+$("password").addEventListener("keydown", e => { if(e.key==="Enter") login(); });
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  rows = [];
+  if (!user) {
+    $("appView").hidden = true; $("loginView").hidden = false; $("password").value = "";
+    return;
+  }
+  $("loginView").hidden = true; $("appView").hidden = false;
+  $("who").textContent = user.email || "";
+  $("fDate").value = today();
+  setStatus("Loading…");
+  colRef = collection(db, "invoices");
+  unsub = onSnapshot(colRef, snap => {
+    rows = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    setStatus("");
+    render();
+  }, err => {
+    setStatus("Could not load data: " + (err.code || err.message) + ". Check Firestore rules and that your UID is set.", true);
+  });
+  render();
+});
+
+/* ---------- table ---------- */
+function visibleRows(){
+  const q = query.trim().toLowerCase();
+  const list = rows.filter(r => !q ||
+    (r.name||"").toLowerCase().includes(q) || (r.brand||"").toLowerCase().includes(q) ||
+    (r.date||"").includes(q) || String(r.sno).includes(q));
+  const numeric = ["sno","total","price"].includes(sortKey);
+  list.sort((a,b) => {
+    let x=a[sortKey], y=b[sortKey];
+    if(numeric){ x=Number(x)||0; y=Number(y)||0; } else { x=String(x||"").toLowerCase(); y=String(y||"").toLowerCase(); }
+    const c = x<y?-1:x>y?1:0;
+    return sortDir==="asc"?c:-c;
+  });
+  return list;
+}
+function cell(tr, text, cls){ const td=document.createElement("td"); if(cls) td.className=cls; td.textContent=text; tr.appendChild(td); }
+
+function render(){
+  const list = visibleRows(), tb = $("tbody");
+  tb.innerHTML = "";
+  if(!list.length){
+    const tr=document.createElement("tr"), td=document.createElement("td");
+    td.colSpan=7; td.className="empty";
+    td.textContent = rows.length ? "No invoices match your search." : "No invoices yet. Add your first one above.";
+    tr.appendChild(td); tb.appendChild(tr);
+  }
+  list.forEach(r => {
+    const tr=document.createElement("tr");
+    cell(tr,r.sno,"num"); cell(tr,r.date||""); cell(tr,r.name||"");
+    cell(tr,money(r.total),"num"); cell(tr,money(r.price),"num"); cell(tr,r.brand||"");
+    const td=document.createElement("td"), act=document.createElement("div"); act.className="rowact";
+    const eb=document.createElement("button"); eb.className="small"; eb.textContent="Edit"; eb.onclick=()=>startEdit(r.id);
+    act.appendChild(eb);
+    if(pendingDeleteId===r.id){
+      const yb=document.createElement("button"); yb.className="small danger"; yb.textContent="Confirm delete"; yb.onclick=()=>doDelete(r.id);
+      const nb=document.createElement("button"); nb.className="small"; nb.textContent="Keep"; nb.onclick=()=>{pendingDeleteId=null;render();};
+      act.append(yb,nb);
+    } else {
+      const d=document.createElement("button"); d.className="small danger"; d.textContent="Delete"; d.onclick=()=>{pendingDeleteId=r.id;render();};
+      act.appendChild(d);
+    }
+    td.appendChild(act); tr.appendChild(td); tb.appendChild(tr);
+  });
+  let st=0, sp=0; rows.forEach(r => { st+=Number(r.total)||0; sp+=Number(r.price)||0; });
+  $("sCount").textContent = rows.length; $("sTotal").textContent = money(st); $("sPrice").textContent = money(sp);
+}
+
+/* ---------- form ---------- */
+function clearForm(){
+  editingId=null;
+  $("fDate").value=today(); $("fName").value=""; $("fBrand").value=""; $("fPrice").value=""; $("fTotal").value="";
+  $("saveBtn").textContent="Add invoice"; $("cancelBtn").hidden=true; $("formMsg").textContent="";
+}
+function startEdit(id){
+  const r = rows.find(x => x.id===id); if(!r) return;
+  editingId=id;
+  $("fDate").value=r.date||""; $("fName").value=r.name||""; $("fBrand").value=r.brand||"";
+  $("fPrice").value=r.price; $("fTotal").value=r.total;
+  $("saveBtn").textContent="Save changes"; $("cancelBtn").hidden=false; $("formMsg").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function save(){
+  const msg=$("formMsg"); msg.textContent="";
+  const date=$("fDate").value, name=$("fName").value.trim(), brand=$("fBrand").value.trim();
+  const price=parseFloat($("fPrice").value), total=parseFloat($("fTotal").value);
+  if(!date||!name){ msg.textContent="Date and name are required."; return; }
+  if(isNaN(price)||isNaN(total)){ msg.textContent="Enter valid numbers for price and total."; return; }
+  const btn=$("saveBtn"); btn.disabled=true;
+  try{
+    if(editingId){
+      await updateDoc(doc(db,"invoices",editingId), {date,name,brand,price,total});
+    } else {
+      const sno = rows.reduce((m,r)=>Math.max(m,Number(r.sno)||0),0)+1;
+      await addDoc(colRef, {sno,date,name,brand,price,total});
+    }
+    clearForm();
+  }catch(e){ msg.textContent="Could not save: " + (e.code || e.message); }
+  finally{ btn.disabled=false; }
+}
+async function doDelete(id){
+  pendingDeleteId=null;
+  try{ await deleteDoc(doc(db,"invoices",id)); }
+  catch(e){ setStatus("Could not delete: " + (e.code||e.message), true); render(); }
+}
+
+/* ---------- CSV ---------- */
+const csvEsc = v => {
+  let s=String(v==null?"":v);
+  if(/^[=+\-@]/.test(s)) s="'"+s;
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+};
+function exportCsv(){
+  const lines=["S.no,Date,Name,Total,Price,Brand"];
+  visibleRows().sort((a,b)=>a.sno-b.sno).forEach(r =>
+    lines.push([r.sno,r.date,r.name,r.total,r.price,r.brand].map(csvEsc).join(",")));
+  const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="invoices.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+$("saveBtn").onclick=save;
+$("cancelBtn").onclick=clearForm;
+$("csvBtn").onclick=exportCsv;
+$("search").oninput=e=>{query=e.target.value;render();};
+document.querySelectorAll("th[data-k]").forEach(th => th.onclick=()=>{
+  const k=th.dataset.k;
+  if(sortKey===k) sortDir = sortDir==="asc"?"desc":"asc"; else { sortKey=k; sortDir="asc"; }
+  render();
+});
+["fDate","fName","fBrand","fPrice","fTotal"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") save(); }));
+</script>
+</body>
+</html>
