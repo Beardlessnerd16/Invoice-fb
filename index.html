@@ -16,18 +16,20 @@
 :root{
   --bg:#f6f7f9; --surface:#ffffff; --text:#1c2230; --muted:#667085; --border:#e2e5ec;
   --accent:#1f6feb; --accent-text:#ffffff; --danger:#c0362c; --row-alt:#fafbfc;
+  --green:#15803d; --red:#c0362c; --paid:#1c2230;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#12151c; --surface:#1b2029; --text:#e8ebf2; --muted:#98a2b3; --border:#2c3342;
     --accent:#4c8dff; --accent-text:#0b1020; --danger:#ff7b72; --row-alt:#1e2430;
+    --green:#3ddc84; --red:#ff5c5c; --paid:#ffffff;
     color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font-size:22px;margin:0}
 .spacer{flex:1}
@@ -37,6 +39,9 @@ h1{font-size:22px;margin:0}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
 input:focus{outline:2px solid var(--accent);border-color:transparent}
+input[readonly]{background:var(--row-alt);font-weight:700;cursor:not-allowed}
+#fAdvance{color:var(--green)}
+#fBalance{color:var(--red)}
 .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
 button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
 button:hover{border-color:var(--accent)}
@@ -44,19 +49,24 @@ button.primary{background:var(--accent);color:var(--accent-text);border-color:va
 button.danger{color:var(--danger)}
 button.small{padding:4px 9px;font-size:13px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.scope{color:var(--muted);font-size:13px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-.stat b{display:block;font-size:20px;margin-top:2px}
+.stat b{display:block;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.paid{color:var(--paid)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.toolbar input{max-width:280px}
+.toolbar input{max-width:300px}
 .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface)}
-th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);cursor:pointer;user-select:none;background:var(--row-alt)}
+table{border-collapse:collapse;width:100%;min-width:960px;background:var(--surface)}
+th,td{padding:9px 9px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);cursor:pointer;user-select:none;background:var(--row-alt)}
 th:hover{color:var(--text)}
 tr:last-child td{border-bottom:none}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.bold{font-weight:700}
 .rowact{display:flex;gap:6px;justify-content:flex-end}
 .status{color:var(--muted);font-size:13px;margin:8px 0}
 .empty{padding:28px;text-align:center;color:var(--muted)}
@@ -88,31 +98,38 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <span class="sub" id="who" style="margin:0"></span>
     <button class="small" id="logoutBtn">Sign out</button>
   </div>
-  <p class="sub">Add invoices, search, sort and export to CSV.</p>
+  <p class="sub">Add invoices, search, sort and export to CSV. All amounts are in rupees.</p>
 
   <div class="card">
     <div class="grid">
       <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
-      <div><label for="fName">Crackers Name</label><input id="fName" type="text" placeholder="Customer / vendor"></div>
-      <div><label for="fBrand">Agent</label><input id="fBrand" type="text" placeholder="Brand"></div>
-      <div><label for="fPrice">Case Rate</label><input id="fPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
-      <div><label for="fTotal">Total Case</label><input id="fTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>
+      <div><label for="fAgent">Agent Name</label><input id="fAgent" type="text" placeholder="Agent name" autocomplete="off"></div>
+      <div><label for="fCrackers">Crackers Name</label><input id="fCrackers" type="text" placeholder="Crackers name" autocomplete="off"></div>
+      <div><label for="fCases">No. of Case</label><input id="fCases" type="text" inputmode="numeric" maxlength="6" placeholder="0" autocomplete="off"></div>
+      <div><label for="fPieces">Pieces / Case</label><input id="fPieces" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off"></div>
+      <div><label for="fPrice">Price per Case (₹)</label><input id="fPrice" type="text" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off"></div>
+      <div><label for="fAdvance">Advance (₹)</label><input id="fAdvance" type="text" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off"></div>
+      <div><label for="fBalance">Balance (₹)</label><input id="fBalance" type="text" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off"></div>
+      <div><label for="fTotal">Total (₹) · auto</label><input id="fTotal" type="text" value="₹0" readonly tabindex="-1"></div>
     </div>
     <div class="actions">
       <button class="primary" id="saveBtn">Add invoice</button>
       <button id="cancelBtn" hidden>Cancel edit</button>
+      <span class="status" id="hint"></span>
       <span class="status err" id="formMsg"></span>
     </div>
   </div>
 
+  <div class="scope" id="scope"></div>
   <div class="stats">
-    <div class="stat"><span>Invoices</span><b id="sCount">0</b></div>
-    <div class="stat"><span>Sum of totals</span><b id="sTotal">0.00</b></div>
-    <div class="stat"><span>Sum of prices</span><b id="sPrice">0.00</b></div>
+    <div class="stat"><span>Advance</span><b id="sAdv" class="green">₹0</b></div>
+    <div class="stat"><span>Paid</span><b id="sPaid" class="paid">₹0</b></div>
+    <div class="stat"><span>Balance</span><b id="sBal" class="red">₹0</b></div>
+    <div class="stat"><span>Total</span><b id="sTotal">₹0</b></div>
   </div>
 
   <div class="toolbar">
-    <input id="search" type="search" placeholder="Search name, brand, date…">
+    <input id="search" type="search" placeholder="Search agent, crackers, date…">
     <div class="spacer"></div>
     <button id="csvBtn">Export CSV</button>
   </div>
@@ -124,10 +141,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <tr>
           <th data-k="sno" class="num">S.no</th>
           <th data-k="date">Date</th>
-          <th data-k="name">Name</th>
+          <th data-k="agent">Agent Name</th>
+          <th data-k="crackers">Crackers Name</th>
+          <th data-k="cases" class="num">No. of Case</th>
+          <th data-k="pieces" class="num">Pieces/Case</th>
+          <th data-k="price" class="num">Price per Case</th>
+          <th data-k="advance" class="num">Advance</th>
+          <th data-k="balance" class="num">Balance</th>
           <th data-k="total" class="num">Total</th>
-          <th data-k="price" class="num">Price</th>
-          <th data-k="brand">Brand</th>
           <th></th>
         </tr>
       </thead>
@@ -148,8 +169,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyDpzKt5xljWz8Q1z_eDFRlRcRc1VyrmuGM",
   authDomain: "purchase-invoice-b2ae1.firebaseapp.com",
   projectId: "purchase-invoice-b2ae1",
-  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"
-};
+  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"};
 /* ================================================================ */
 
 const $ = id => document.getElementById(id);
@@ -174,12 +194,28 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
+/* ---------- helpers ---------- */
+const toInt = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const balText = n => n > 0 ? "-" + inr(n) : inr(n);          // balance shows with a minus prefix
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDate = iso => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? m[3] + " " + MONTHS[+m[2]-1] + " " + m[1] : (iso || "");
+};
 const today = () => {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 };
-const money = n => Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const setStatus = (t,isErr) => { const s=$("status"); s.textContent=t||""; s.className="status"+(isErr?" err":""); };
+
+function norm(id, d){
+  const cases = toInt(d.cases), pieces = toInt(d.pieces), price = toInt(d.price);
+  const advance = toInt(d.advance), balance = toInt(d.balance);
+  const total = cases * price;
+  return { id, sno: toInt(d.sno), date: d.date || "", agent: d.agent || "", crackers: d.crackers || "",
+           cases, pieces, price, advance, balance, total, paid: total - advance - balance };
+}
 
 /* ---------- auth ---------- */
 async function login(){
@@ -200,29 +236,29 @@ onAuthStateChanged(auth, user => {
   }
   $("loginView").hidden = true; $("appView").hidden = false;
   $("who").textContent = user.email || "";
-  $("fDate").value = today();
+  clearForm();
   setStatus("Loading…");
   colRef = collection(db, "invoices");
   unsub = onSnapshot(colRef, snap => {
-    rows = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    rows = snap.docs.map(d => norm(d.id, d.data()));
     setStatus("");
     render();
   }, err => {
-    setStatus("Could not load data: " + (err.code || err.message) + ". Check Firestore rules and that your UID is set.", true);
+    setStatus("Could not load data: " + (err.code || err.message) + ". Check Firestore rules and that your UID is allowed.", true);
   });
   render();
 });
 
-/* ---------- table ---------- */
+/* ---------- table + summary ---------- */
 function visibleRows(){
   const q = query.trim().toLowerCase();
   const list = rows.filter(r => !q ||
-    (r.name||"").toLowerCase().includes(q) || (r.brand||"").toLowerCase().includes(q) ||
-    (r.date||"").includes(q) || String(r.sno).includes(q));
-  const numeric = ["sno","total","price"].includes(sortKey);
+    r.crackers.toLowerCase().includes(q) || r.agent.toLowerCase().includes(q) ||
+    r.date.includes(q) || fmtDate(r.date).toLowerCase().includes(q) || String(r.sno).includes(q));
+  const numeric = ["sno","cases","pieces","price","advance","balance","total"].includes(sortKey);
   list.sort((a,b) => {
     let x=a[sortKey], y=b[sortKey];
-    if(numeric){ x=Number(x)||0; y=Number(y)||0; } else { x=String(x||"").toLowerCase(); y=String(y||"").toLowerCase(); }
+    if(!numeric){ x=String(x||"").toLowerCase(); y=String(y||"").toLowerCase(); }
     const c = x<y?-1:x>y?1:0;
     return sortDir==="asc"?c:-c;
   });
@@ -235,14 +271,17 @@ function render(){
   tb.innerHTML = "";
   if(!list.length){
     const tr=document.createElement("tr"), td=document.createElement("td");
-    td.colSpan=7; td.className="empty";
+    td.colSpan=11; td.className="empty";
     td.textContent = rows.length ? "No invoices match your search." : "No invoices yet. Add your first one above.";
     tr.appendChild(td); tb.appendChild(tr);
   }
   list.forEach(r => {
     const tr=document.createElement("tr");
-    cell(tr,r.sno,"num"); cell(tr,r.date||""); cell(tr,r.name||"");
-    cell(tr,money(r.total),"num"); cell(tr,money(r.price),"num"); cell(tr,r.brand||"");
+    cell(tr,r.sno,"num"); cell(tr,fmtDate(r.date)); cell(tr,r.agent); cell(tr,r.crackers);
+    cell(tr,r.cases,"num"); cell(tr,r.pieces,"num"); cell(tr,inr(r.price),"num");
+    cell(tr,inr(r.advance),"num green");
+    cell(tr,balText(r.balance), r.balance>0 ? "num red" : "num");
+    cell(tr,inr(r.total),"num bold");
     const td=document.createElement("td"), act=document.createElement("div"); act.className="rowact";
     const eb=document.createElement("button"); eb.className="small"; eb.textContent="Edit"; eb.onclick=()=>startEdit(r.id);
     act.appendChild(eb);
@@ -256,37 +295,64 @@ function render(){
     }
     td.appendChild(act); tr.appendChild(td); tb.appendChild(tr);
   });
-  let st=0, sp=0; rows.forEach(r => { st+=Number(r.total)||0; sp+=Number(r.price)||0; });
-  $("sCount").textContent = rows.length; $("sTotal").textContent = money(st); $("sPrice").textContent = money(sp);
+
+  // Summary always reflects the rows currently listed (so it follows the search box)
+  let adv=0, paid=0, bal=0, tot=0;
+  list.forEach(r => { adv+=r.advance; paid+=r.paid; bal+=r.balance; tot+=r.total; });
+  $("sAdv").textContent = inr(adv);
+  $("sPaid").textContent = inr(paid);
+  $("sBal").textContent = balText(bal);
+  $("sTotal").textContent = inr(tot);
+  const n = list.length, word = n === 1 ? "invoice" : "invoices";
+  $("scope").textContent = query.trim()
+    ? "Totals for " + n + " " + word + " matching “" + query.trim() + "”"
+    : "Totals for all " + n + " " + word;
 }
 
 /* ---------- form ---------- */
+const INT_FIELDS = ["fCases","fPieces","fPrice","fAdvance","fBalance"];
+function updateLive(){
+  const total = toInt($("fCases").value) * toInt($("fPrice").value);
+  $("fTotal").value = inr(total);
+  const paid = total - toInt($("fAdvance").value) - toInt($("fBalance").value);
+  $("hint").textContent = total ? "Paid: " + inr(paid) : "";
+}
 function clearForm(){
   editingId=null;
-  $("fDate").value=today(); $("fName").value=""; $("fBrand").value=""; $("fPrice").value=""; $("fTotal").value="";
+  $("fDate").value=today(); $("fAgent").value=""; $("fCrackers").value="";
+  INT_FIELDS.forEach(id => $(id).value="");
   $("saveBtn").textContent="Add invoice"; $("cancelBtn").hidden=true; $("formMsg").textContent="";
+  updateLive();
 }
 function startEdit(id){
   const r = rows.find(x => x.id===id); if(!r) return;
   editingId=id;
-  $("fDate").value=r.date||""; $("fName").value=r.name||""; $("fBrand").value=r.brand||"";
-  $("fPrice").value=r.price; $("fTotal").value=r.total;
+  $("fDate").value=r.date; $("fAgent").value=r.agent; $("fCrackers").value=r.crackers;
+  $("fCases").value=r.cases; $("fPieces").value=r.pieces; $("fPrice").value=r.price;
+  $("fAdvance").value=r.advance; $("fBalance").value=r.balance;
   $("saveBtn").textContent="Save changes"; $("cancelBtn").hidden=false; $("formMsg").textContent="";
+  updateLive();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 async function save(){
   const msg=$("formMsg"); msg.textContent="";
-  const date=$("fDate").value, name=$("fName").value.trim(), brand=$("fBrand").value.trim();
-  const price=parseFloat($("fPrice").value), total=parseFloat($("fTotal").value);
-  if(!date||!name){ msg.textContent="Date and name are required."; return; }
-  if(isNaN(price)||isNaN(total)){ msg.textContent="Enter valid numbers for price and total."; return; }
+  const date=$("fDate").value, agent=$("fAgent").value.trim(), crackers=$("fCrackers").value.trim();
+  if(!date||!crackers){ msg.textContent="Date and crackers name are required."; return; }
+  if(!$("fCases").value || !$("fPieces").value || !$("fPrice").value){
+    msg.textContent="Fill No. of Case, Pieces / Case and Price per Case."; return;
+  }
+  const cases=toInt($("fCases").value), pieces=toInt($("fPieces").value), price=toInt($("fPrice").value);
+  const advance=toInt($("fAdvance").value), balance=toInt($("fBalance").value);
+  const total=cases*price;
+  if(advance+balance>total){ msg.textContent="Advance + Balance can’t be more than Total (" + inr(total) + ")."; return; }
+  const data={date,agent,crackers,cases,pieces,price,advance,balance,total};
   const btn=$("saveBtn"); btn.disabled=true;
   try{
     if(editingId){
-      await updateDoc(doc(db,"invoices",editingId), {date,name,brand,price,total});
+      await updateDoc(doc(db,"invoices",editingId), data);
     } else {
-      const sno = rows.reduce((m,r)=>Math.max(m,Number(r.sno)||0),0)+1;
-      await addDoc(colRef, {sno,date,name,brand,price,total});
+      const sno = rows.reduce((m,r)=>Math.max(m,r.sno),0)+1;
+      await addDoc(colRef, {sno,...data});
     }
     clearForm();
   }catch(e){ msg.textContent="Could not save: " + (e.code || e.message); }
@@ -305,9 +371,9 @@ const csvEsc = v => {
   return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 };
 function exportCsv(){
-  const lines=["S.no,Date,Name,Total,Price,Brand"];
+  const lines=["S.no,Date,Agent Name,Crackers Name,No. of Case,Pieces/Case,Price per Case,Advance,Balance,Total,Paid"];
   visibleRows().sort((a,b)=>a.sno-b.sno).forEach(r =>
-    lines.push([r.sno,r.date,r.name,r.total,r.price,r.brand].map(csvEsc).join(",")));
+    lines.push([r.sno,r.date,r.agent,r.crackers,r.cases,r.pieces,r.price,r.advance,r.balance,r.total,r.paid].map(csvEsc).join(",")));
   const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download="invoices.csv";
@@ -315,16 +381,21 @@ function exportCsv(){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
+/* ---------- wiring ---------- */
 $("saveBtn").onclick=save;
 $("cancelBtn").onclick=clearForm;
 $("csvBtn").onclick=exportCsv;
 $("search").oninput=e=>{query=e.target.value;render();};
+INT_FIELDS.forEach(id => $(id).addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g,"");   // digits only, no decimals
+  updateLive();
+}));
 document.querySelectorAll("th[data-k]").forEach(th => th.onclick=()=>{
   const k=th.dataset.k;
   if(sortKey===k) sortDir = sortDir==="asc"?"desc":"asc"; else { sortKey=k; sortDir="asc"; }
   render();
 });
-["fDate","fName","fBrand","fPrice","fTotal"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") save(); }));
+["fDate","fAgent","fCrackers",...INT_FIELDS].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") save(); }));
 </script>
 </body>
 </html>
