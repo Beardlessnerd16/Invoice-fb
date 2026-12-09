@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Invoice Tracker</title>
+<title>Mr. Sivakasi Crackers</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f6feb">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Invoices">
+<meta name="apple-mobile-web-app-title" content="Sivakasi Crackers">
 <style>
 :root{
   --bg:#f6f7f9; --surface:#ffffff; --text:#1c2230; --muted:#667085; --border:#e2e5ec;
@@ -37,8 +37,26 @@ h1{font-size:22px;margin:0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
-input:focus{outline:2px solid var(--accent);border-color:transparent}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+textarea{resize:vertical;min-height:42px;font-family:inherit}
+select option{background:var(--surface);color:var(--text)}
+.brand{display:flex;flex-direction:column}
+.brand h1{font-size:26px;letter-spacing:.01em}
+.brand small{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--text);border-color:transparent;border-bottom-color:var(--border)}
+.tab.active,.tab.active:hover{color:var(--text);border-bottom-color:var(--accent)}
+h2{font-size:18px;margin:0 0 4px}
+@media(min-width:700px){.span2{grid-column:span 2}}
+.phoneBox{display:flex;align-items:stretch}
+.phoneBox span{display:flex;align-items:center;padding:0 10px;border:1px solid var(--border);border-right:0;border-radius:8px 0 0 8px;background:var(--row-alt);color:var(--muted)}
+.phoneBox input{border-radius:0 8px 8px 0}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border)}
+.badge.fund{color:var(--accent)}
+.badge.new{color:var(--green)}
+td.addr{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 input[readonly]{background:var(--row-alt);font-weight:700;cursor:not-allowed}
 #fAdvance{color:var(--green)}
 #fBalance{color:var(--red)}
@@ -81,8 +99,8 @@ td.bold{font-weight:700}
 <!-- LOGIN -->
 <div id="loginView" hidden>
   <div class="card">
-    <h1>Invoice Tracker</h1>
-    <p class="sub">Private. Sign in to continue.</p>
+    <h1>Mr. Sivakasi Crackers</h1>
+    <p class="sub">Orders &amp; invoices. Private, sign in to continue.</p>
     <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
     <div class="actions"><button class="primary" id="loginBtn">Sign in</button></div>
@@ -93,11 +111,18 @@ td.bold{font-weight:700}
 <!-- APP -->
 <div class="wrap" id="appView" hidden>
   <div class="head">
-    <h1>Invoice Tracker</h1>
+    <div class="brand"><h1>Mr. Sivakasi Crackers</h1><small>Orders &amp; invoices</small></div>
     <div class="spacer"></div>
     <span class="sub" id="who" style="margin:0"></span>
     <button class="small" id="logoutBtn">Sign out</button>
   </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" id="tab-invoices" role="tab" data-page="invoices">Invoices</button>
+    <button class="tab" id="tab-customers" role="tab" data-page="customers">Customer Entry</button>
+  </nav>
+
+<section id="page-invoices">
+  <h2>Invoices</h2>
   <p class="sub">Add invoices, search, sort and export to CSV. All amounts are in rupees.</p>
 
   <div class="card">
@@ -155,6 +180,74 @@ td.bold{font-weight:700}
       <tbody id="tbody"></tbody>
     </table>
   </div>
+</section>
+
+<section id="page-customers" hidden>
+  <h2>Customer Entry</h2>
+  <p class="sub">Customer orders with commission, transport and dispatch details. All amounts are in rupees.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="cName">Customer Name</label><input id="cName" type="text" placeholder="Customer name" autocomplete="off"></div>
+      <div><label for="cRef">Reference Name</label><input id="cRef" type="text" placeholder="Reference name" autocomplete="off"></div>
+      <div><label for="cPhone">Phone Num</label><div class="phoneBox"><span>+91</span><input id="cPhone" type="text" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="off"></div></div>
+      <div class="span2"><label for="cAddress">Address</label><textarea id="cAddress" rows="2" placeholder="Address" autocomplete="off"></textarea></div>
+      <div><label for="cPurchase">Purchase Amount (₹)</label><input id="cPurchase" type="text" inputmode="numeric" maxlength="9" placeholder="0" autocomplete="off"></div>
+      <div><label for="cOrderType">Order Type</label>
+        <select id="cOrderType"><option value="">Select…</option><option value="Fund">Fund</option><option value="New Order">New Order</option></select></div>
+      <div><label for="cCommission">Agent Commission (₹)</label><input id="cCommission" type="text" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off"></div>
+      <div><label for="cTransport">Transport</label>
+        <select id="cTransport"><option value="">Select…</option><option>J Star</option><option>A1</option><option>MSS</option><option>Others</option></select></div>
+      <div id="cOtherWrap" hidden><label for="cTransportOther">Other Transport Name</label><input id="cTransportOther" type="text" placeholder="Enter transport name" autocomplete="off"></div>
+      <div><label for="cDispatch">Dispatch Date</label><input id="cDispatch" type="date"></div>
+      <div><label for="cLr">LR Num</label><input id="cLr" type="text" inputmode="numeric" maxlength="15" placeholder="LR number" autocomplete="off"></div>
+      <div><label for="cCartoons">Total Cartoons</label><input id="cCartoons" type="text" inputmode="numeric" maxlength="6" placeholder="0" autocomplete="off"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="cSaveBtn">Add customer</button>
+      <button id="cCancelBtn" hidden>Cancel edit</button>
+      <span class="status err" id="cFormMsg"></span>
+    </div>
+  </div>
+
+  <div class="scope" id="cScope"></div>
+  <div class="stats">
+    <div class="stat"><span>Customers</span><b id="cStatCount">0</b></div>
+    <div class="stat"><span>Purchase Amount</span><b id="cStatPurchase">₹0</b></div>
+    <div class="stat"><span>Agent Commission</span><b id="cStatComm" class="green">₹0</b></div>
+    <div class="stat"><span>Total Cartoons</span><b id="cStatCartoons">0</b></div>
+  </div>
+
+  <div class="toolbar">
+    <input id="cSearch" type="search" placeholder="Search customers…">
+    <div class="spacer"></div>
+    <button id="cCsvBtn">Export CSV</button>
+  </div>
+  <div class="status" id="cStatus"></div>
+
+  <div class="tablewrap">
+    <table style="min-width:1320px">
+      <thead>
+        <tr>
+          <th data-ck="sno" class="num">S.No</th>
+          <th data-ck="name">Customer Name</th>
+          <th data-ck="reference">Reference</th>
+          <th data-ck="phone">Phone Num</th>
+          <th data-ck="address">Address</th>
+          <th data-ck="purchase" class="num">Purchase Amount</th>
+          <th data-ck="orderType">Order Type</th>
+          <th data-ck="commission" class="num">Commission</th>
+          <th data-ck="transport">Transport</th>
+          <th data-ck="dispatchDate">Dispatch Date</th>
+          <th data-ck="lr" class="num">LR Num</th>
+          <th data-ck="cartoons" class="num">Total Cartoons</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="cTbody"></tbody>
+    </table>
+  </div>
+</section>
 </div>
 
 <script type="module">
@@ -164,12 +257,20 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
 const firebaseConfig = {
   apiKey: "AIzaSyDpzKt5xljWz8Q1z_eDFRlRcRc1VyrmuGM",
   authDomain: "purchase-invoice-b2ae1.firebaseapp.com",
   projectId: "purchase-invoice-b2ae1",
-  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"};
+  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"
+};
+
+/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
 /* ================================================================ */
 
 const $ = id => document.getElementById(id);
@@ -217,6 +318,174 @@ function norm(id, d){
            cases, pieces, price, advance, balance, total, paid: total - advance - balance };
 }
 
+/* ================= PAGES (tabs) ================= */
+function showPage(name){
+  ["invoices","customers"].forEach(n => {
+    $("page-"+n).hidden = n !== name;
+    $("tab-"+n).classList.toggle("active", n === name);
+  });
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => showPage(t.dataset.page));
+
+/* ================= CUSTOMER ENTRY ================= */
+const TRANSPORTS = ["J Star","A1","MSS"];
+let cRows = [], cEditing = null, cPendingDelete = null, cSortKey = "sno", cSortDir = "asc", cQuery = "";
+let cUnsub = null, cCol = null;
+const cSetStatus = (t,isErr) => { const s=$("cStatus"); s.textContent=t||""; s.className="status"+(isErr?" err":""); };
+const fmtPhone = p => /^\d{10}$/.test(p) ? "+91 " + p.slice(0,5) + " " + p.slice(5) : p;
+
+function cNorm(id, d){
+  return { id, sno: toInt(d.sno), name: d.name||"", reference: d.reference||"", phone: String(d.phone||""),
+           address: d.address||"", purchase: toInt(d.purchase), orderType: d.orderType||"",
+           commission: toInt(d.commission), transport: d.transport||"", dispatchDate: d.dispatchDate||"",
+           lr: String(d.lr||""), cartoons: toInt(d.cartoons) };
+}
+function startCustomers(){
+  stopCustomers();
+  cCol = collection(db, "customers");
+  cSetStatus("Loading…");
+  cUnsub = onSnapshot(cCol, snap => {
+    cRows = snap.docs.map(d => cNorm(d.id, d.data()));
+    cSetStatus(""); cRender();
+  }, err => {
+    cSetStatus("Could not load customers: " + (err.code || err.message) + ". Make sure the Firestore rules also allow the 'customers' collection.", true);
+  });
+  cClearForm(); cRender();
+}
+function stopCustomers(){ if (cUnsub) { cUnsub(); cUnsub = null; } cRows = []; }
+
+function cVisible(){
+  const q = cQuery.trim().toLowerCase();
+  const list = cRows.filter(r => !q || [String(r.sno), r.name, r.reference, r.phone, fmtPhone(r.phone), r.address,
+      r.orderType, r.transport, r.lr, r.dispatchDate, fmtDate(r.dispatchDate)].some(v => String(v).toLowerCase().includes(q)));
+  const numeric = ["sno","purchase","commission","cartoons","lr"].includes(cSortKey);
+  list.sort((a,b) => {
+    let x=a[cSortKey], y=b[cSortKey];
+    if (numeric) { x=Number(x)||0; y=Number(y)||0; } else { x=String(x||"").toLowerCase(); y=String(y||"").toLowerCase(); }
+    const c = x<y?-1:x>y?1:0;
+    return cSortDir==="asc"?c:-c;
+  });
+  return list;
+}
+function cRender(){
+  const list = cVisible(), tb = $("cTbody");
+  tb.innerHTML = "";
+  if (!list.length) {
+    const tr=document.createElement("tr"), td=document.createElement("td");
+    td.colSpan=13; td.className="empty";
+    td.textContent = cRows.length ? "No customers match your search." : "No customers yet. Add your first one above.";
+    tr.appendChild(td); tb.appendChild(tr);
+  }
+  list.forEach(r => {
+    const tr=document.createElement("tr");
+    cell(tr,r.sno,"num"); cell(tr,r.name); cell(tr,r.reference); cell(tr,fmtPhone(r.phone));
+    cell(tr,r.address,"addr"); tr.lastChild.title = r.address;
+    cell(tr,inr(r.purchase),"num bold");
+    const ot=document.createElement("td");
+    if (r.orderType) { const b=document.createElement("span"); b.className="badge "+(r.orderType==="Fund"?"fund":"new"); b.textContent=r.orderType; ot.appendChild(b); }
+    tr.appendChild(ot);
+    cell(tr,inr(r.commission),"num green");
+    cell(tr,r.transport); cell(tr,fmtDate(r.dispatchDate)); cell(tr,r.lr,"num"); cell(tr,r.cartoons,"num");
+    const td=document.createElement("td"), act=document.createElement("div"); act.className="rowact";
+    const eb=document.createElement("button"); eb.className="small"; eb.textContent="Edit"; eb.onclick=()=>cStartEdit(r.id);
+    act.appendChild(eb);
+    if (cPendingDelete===r.id) {
+      const yb=document.createElement("button"); yb.className="small danger"; yb.textContent="Confirm delete"; yb.onclick=()=>cDelete(r.id);
+      const nb=document.createElement("button"); nb.className="small"; nb.textContent="Keep"; nb.onclick=()=>{cPendingDelete=null;cRender();};
+      act.append(yb,nb);
+    } else {
+      const d=document.createElement("button"); d.className="small danger"; d.textContent="Delete"; d.onclick=()=>{cPendingDelete=r.id;cRender();};
+      act.appendChild(d);
+    }
+    td.appendChild(act); tr.appendChild(td); tb.appendChild(tr);
+  });
+  let pur=0, com=0, car=0;
+  list.forEach(r => { pur+=r.purchase; com+=r.commission; car+=r.cartoons; });
+  $("cStatCount").textContent = list.length;
+  $("cStatPurchase").textContent = inr(pur);
+  $("cStatComm").textContent = inr(com);
+  $("cStatCartoons").textContent = car.toLocaleString("en-IN");
+  const n=list.length, word = n===1 ? "customer" : "customers";
+  $("cScope").textContent = cQuery.trim()
+    ? "Totals for " + n + " " + word + " matching “" + cQuery.trim() + "”"
+    : "Totals for all " + n + " " + word;
+}
+
+function cToggleOther(){ $("cOtherWrap").hidden = $("cTransport").value !== "Others"; }
+function cClearForm(){
+  cEditing = null;
+  ["cName","cRef","cPhone","cAddress","cPurchase","cCommission","cTransportOther","cDispatch","cLr","cCartoons"].forEach(id => $(id).value = "");
+  $("cOrderType").value = ""; $("cTransport").value = ""; cToggleOther();
+  $("cSaveBtn").textContent = "Add customer"; $("cCancelBtn").hidden = true; $("cFormMsg").textContent = "";
+}
+function cStartEdit(id){
+  const r = cRows.find(x => x.id===id); if (!r) return;
+  cEditing = id;
+  $("cName").value=r.name; $("cRef").value=r.reference; $("cPhone").value=r.phone; $("cAddress").value=r.address;
+  $("cPurchase").value=r.purchase; $("cOrderType").value=r.orderType; $("cCommission").value=r.commission;
+  if (!r.transport) { $("cTransport").value=""; $("cTransportOther").value=""; }
+  else if (TRANSPORTS.includes(r.transport)) { $("cTransport").value=r.transport; $("cTransportOther").value=""; }
+  else { $("cTransport").value="Others"; $("cTransportOther").value=r.transport; }
+  cToggleOther();
+  $("cDispatch").value=r.dispatchDate; $("cLr").value=r.lr; $("cCartoons").value=r.cartoons;
+  $("cSaveBtn").textContent="Save changes"; $("cCancelBtn").hidden=false; $("cFormMsg").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function cSave(){
+  const msg=$("cFormMsg"); msg.textContent="";
+  const name=$("cName").value.trim(), reference=$("cRef").value.trim(), phone=$("cPhone").value.trim();
+  const address=$("cAddress").value.trim(), orderType=$("cOrderType").value;
+  let transport=$("cTransport").value;
+  if (transport==="Others") transport=$("cTransportOther").value.trim();
+  if (!name) { msg.textContent="Customer name is required."; return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { msg.textContent="Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9)."; return; }
+  if (!$("cPurchase").value) { msg.textContent="Enter the purchase amount."; return; }
+  if (!orderType) { msg.textContent="Choose an order type (Fund or New Order)."; return; }
+  if ($("cTransport").value==="Others" && !transport) { msg.textContent="Enter the transport name."; return; }
+  const data = { name, reference, phone, address, purchase: toInt($("cPurchase").value), orderType,
+                 commission: toInt($("cCommission").value), transport, dispatchDate: $("cDispatch").value,
+                 lr: $("cLr").value.trim(), cartoons: toInt($("cCartoons").value) };
+  const btn=$("cSaveBtn"); btn.disabled=true;
+  try {
+    if (cEditing) await updateDoc(doc(db,"customers",cEditing), data);
+    else {
+      const sno = cRows.reduce((m,r)=>Math.max(m,r.sno),0)+1;
+      await addDoc(cCol, { sno, ...data });
+    }
+    cClearForm();
+  } catch(e) { msg.textContent="Could not save: " + (e.code || e.message); }
+  finally { btn.disabled=false; }
+}
+async function cDelete(id){
+  cPendingDelete=null;
+  try { await deleteDoc(doc(db,"customers",id)); }
+  catch(e) { cSetStatus("Could not delete: " + (e.code||e.message), true); cRender(); }
+}
+function cExportCsv(){
+  const lines=["S.No,Customer Name,Reference,Phone Num,Address,Purchase Amount,Order Type,Commission,Transport,Dispatch Date,LR Num,Total Cartoons"];
+  cVisible().sort((a,b)=>a.sno-b.sno).forEach(r =>
+    lines.push([r.sno,r.name,r.reference,r.phone,r.address,r.purchase,r.orderType,r.commission,r.transport,r.dispatchDate,r.lr,r.cartoons].map(csvEsc).join(",")));
+  const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="customers.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("cSaveBtn").onclick=cSave;
+$("cCancelBtn").onclick=cClearForm;
+$("cCsvBtn").onclick=cExportCsv;
+$("cSearch").oninput=e=>{cQuery=e.target.value;cRender();};
+$("cTransport").onchange=cToggleOther;
+["cPhone","cPurchase","cCommission","cLr","cCartoons"].forEach(id => $(id).addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g,"");   // digits only
+}));
+document.querySelectorAll("th[data-ck]").forEach(th => th.onclick=()=>{
+  const k=th.dataset.ck;
+  if (cSortKey===k) cSortDir = cSortDir==="asc"?"desc":"asc"; else { cSortKey=k; cSortDir="asc"; }
+  cRender();
+});
+["cName","cRef","cPhone","cPurchase","cCommission","cTransportOther","cLr","cCartoons"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") cSave(); }));
+
 /* ---------- auth ---------- */
 async function login(){
   $("loginMsg").textContent = "";
@@ -229,6 +498,7 @@ $("logoutBtn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
   if (unsub) { unsub(); unsub = null; }
+  stopCustomers();
   rows = [];
   if (!user) {
     $("appView").hidden = true; $("loginView").hidden = false; $("password").value = "";
@@ -237,6 +507,7 @@ onAuthStateChanged(auth, user => {
   $("loginView").hidden = true; $("appView").hidden = false;
   $("who").textContent = user.email || "";
   clearForm();
+  startCustomers();
   setStatus("Loading…");
   colRef = collection(db, "invoices");
   unsub = onSnapshot(colRef, snap => {
