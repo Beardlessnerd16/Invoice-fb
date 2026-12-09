@@ -96,6 +96,28 @@ td.bold{font-weight:700}
 </head>
 <body>
 
+<!-- BOOT: always visible until the app starts, so the page is never blank -->
+<div id="boot" class="card" style="max-width:520px;margin:10vh auto 0">
+  <h1 style="font-size:22px;margin:0 0 6px">Mr. Sivakasi Crackers</h1>
+  <p class="sub" id="bootMsg" style="margin:0">Loading…</p>
+</div>
+<script>
+(function(){
+  var errs=[];
+  window.addEventListener("error",function(e){ errs.push(e.message||"script error"); });
+  window.addEventListener("unhandledrejection",function(e){ errs.push(String((e.reason&&e.reason.message)||e.reason)); });
+  setTimeout(function(){
+    if(window.__appStarted) return;
+    var m=document.getElementById("bootMsg"); if(!m) return;
+    var where = location.protocol==="file:" ? "You opened this as a local file. " : "";
+    m.style.color="#c0362c";
+    m.textContent = where + "The app could not start. Open it from your deployed https address (for example https://your-project.web.app), not from a preview or a local file. "
+      + "Also check that this network allows www.gstatic.com and firebaseapp.com (office firewalls and ad-blockers can block them)."
+      + (errs.length ? "  Details: " + errs.slice(0,2).join(" | ") : "");
+  },4000);
+})();
+</script>
+
 <!-- LOGIN -->
 <div id="loginView" hidden>
   <div class="card">
@@ -257,28 +279,22 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
 const firebaseConfig = {
   apiKey: "AIzaSyDpzKt5xljWz8Q1z_eDFRlRcRc1VyrmuGM",
   authDomain: "purchase-invoice-b2ae1.firebaseapp.com",
   projectId: "purchase-invoice-b2ae1",
   appId: "1:500388467693:web:886d4d511f1f1d49af0de4"
-};
-
-/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
-const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID"
-};
-/* ================================================================ */
+};/* ================================================================ */
 
 const $ = id => document.getElementById(id);
+const hideBoot = () => { window.__appStarted = true; $("boot").hidden = true; };
 let rows = [], editingId = null, pendingDeleteId = null;
 let sortKey = "sno", sortDir = "asc", query = "";
 let unsub = null, colRef = null, db = null;
 
 if (firebaseConfig.apiKey.startsWith("PASTE")) {
+  hideBoot();
   $("loginView").hidden = false;
   $("loginMsg").textContent = "Firebase config is missing. Edit index.html and paste your web app config.";
   $("loginBtn").disabled = true;
@@ -497,6 +513,7 @@ $("password").addEventListener("keydown", e => { if(e.key==="Enter") login(); })
 $("logoutBtn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
+  hideBoot();
   if (unsub) { unsub(); unsub = null; }
   stopCustomers();
   rows = [];
