@@ -1,6 +1,6 @@
 // Service worker: caches the app shell and Firebase SDK files so the app opens offline.
 // Data itself is cached by Firestore offline persistence (see index.html).
-const CACHE = "invoice-shell-v1";
+const CACHE = "invoice-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
