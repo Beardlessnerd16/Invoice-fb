@@ -296,6 +296,7 @@ td.bold{font-weight:700}
     <div class="grid">
       <div><label for="aDate">Date</label><input id="aDate" type="date"></div>
       <div><label for="aName">Name</label><input id="aName" type="text" placeholder="Name" autocomplete="off"></div>
+      <div><label for="aDetails">Details</label><input id="aDetails" type="text" placeholder="Details (optional)" maxlength="200" autocomplete="off"></div>
       <div><label for="aType">Type</label>
         <select id="aType"><option value="">Select…</option><option value="Credit">Credit (+)</option><option value="Debit">Debit (-)</option></select></div>
       <div><label for="aAmount">Amount (₹)</label><input id="aAmount" type="text" inputmode="numeric" maxlength="9" placeholder="0" autocomplete="off"></div>
@@ -335,7 +336,7 @@ td.bold{font-weight:700}
 
   <h3>Transactions</h3>
   <div class="toolbar">
-    <input id="aSearch" type="search" placeholder="Search name…">
+    <input id="aSearch" type="search" placeholder="Search name or details…">
     <div class="mini" id="aMini" hidden>
       <div class="stat sm"><span id="aMiniCrL">Credit</span><b id="aMiniCr" class="green">+₹0</b></div>
       <div class="stat sm"><span id="aMiniDrL">Debit</span><b id="aMiniDr" class="red">-₹0</b></div>
@@ -346,12 +347,13 @@ td.bold{font-weight:700}
   </div>
   <div class="status" id="aStatus"></div>
   <div class="tablewrap">
-    <table style="min-width:640px">
+    <table style="min-width:820px">
       <thead>
         <tr>
           <th data-ak="sno" class="num">S.No</th>
           <th data-ak="date">Date</th>
           <th data-ak="name">Name</th>
+          <th data-ak="details">Details</th>
           <th data-ak="type">Type</th>
           <th data-ak="amount" class="num">Amount</th>
           <th></th>
@@ -372,11 +374,12 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 
 /* ============ 1. PASTE YOUR FIREBASE WEB CONFIG HERE ============ */
 const firebaseConfig = {
-  apiKey: "AIzaSyDpzKt5xljWz8Q1z_eDFRlRcRc1VyrmuGM",
-  authDomain: "purchase-invoice-b2ae1.firebaseapp.com",
-  projectId: "purchase-invoice-b2ae1",
-  appId: "1:500388467693:web:886d4d511f1f1d49af0de4"
-};/* ================================================================ */
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+/* ================================================================ */
 
 const $ = id => document.getElementById(id);
 const hideBoot = () => { window.__appStarted = true; $("boot").hidden = true; };
@@ -605,7 +608,7 @@ const sgn = n => n < 0 ? "-" + inr(-n) : inr(n);                 // signed rupee
 const addDays = (iso,n) => { const d=new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
 
 function aNorm(id, d){
-  return { id, sno: toInt(d.sno), date: d.date||"", name: d.name||"", type: d.type==="Debit" ? "Debit" : "Credit", amount: toInt(d.amount) };
+  return { id, sno: toInt(d.sno), date: d.date||"", name: d.name||"", details: String(d.details||""), type: d.type==="Debit" ? "Debit" : "Credit", amount: toInt(d.amount) };
 }
 function startAccounts(){
   stopAccounts();
@@ -628,7 +631,7 @@ const aIn = (r,f,t) => (!f || r.date >= f) && (!t || r.date <= t);
 function aVisible(){
   const {f,t} = aRange(), q = aQuery.trim().toLowerCase();
   const list = aRows.filter(r => aIn(r,f,t) && (!q ||
-    [String(r.sno), r.name, r.type, r.date, fmtDate(r.date), String(r.amount)].some(v => String(v).toLowerCase().includes(q))));
+    [String(r.sno), r.name, r.details, r.type, r.date, fmtDate(r.date), String(r.amount)].some(v => String(v).toLowerCase().includes(q))));
   const numeric = ["sno","amount"].includes(aSortKey);
   list.sort((a,b) => {
     let x=a[aSortKey], y=b[aSortKey];
@@ -694,13 +697,14 @@ function aRender(){
   const tb = $("aTbody"); tb.innerHTML = "";
   if (!list.length) {
     const tr=document.createElement("tr"), td=document.createElement("td");
-    td.colSpan=6; td.className="empty";
+    td.colSpan=7; td.className="empty";
     td.textContent = q ? "No entries match your search in this period." : "No entries in this period.";
     tr.appendChild(td); tb.appendChild(tr);
   }
   list.forEach(r => {
     const tr=document.createElement("tr"), isC = r.type==="Credit";
     cell(tr,r.sno,"num"); cell(tr,fmtDate(r.date)); cell(tr,r.name);
+    cell(tr,r.details,"addr"); tr.lastChild.title = r.details;
     const tt=document.createElement("td"), b=document.createElement("span");
     b.className="badge "+(isC?"credit":"debit"); b.textContent=r.type; tt.appendChild(b); tr.appendChild(tt);
     cell(tr,(isC?"+":"-")+inr(r.amount), "num bold "+(isC?"green":"red"));
@@ -742,29 +746,29 @@ function aRender(){
 function aClearForm(keepDate){
   aEditing = null;
   if (!keepDate) $("aDate").value = today();
-  $("aName").value=""; $("aType").value=""; $("aAmount").value="";
+  $("aName").value=""; $("aDetails").value=""; $("aType").value=""; $("aAmount").value="";
   $("aSaveBtn").textContent="Add entry"; $("aCancelBtn").hidden=true; $("aFormMsg").textContent="";
 }
 function aStartEdit(id){
   const r = aRows.find(x => x.id===id); if (!r) return;
   aEditing = id;
-  $("aDate").value=r.date; $("aName").value=r.name; $("aType").value=r.type; $("aAmount").value=r.amount;
+  $("aDate").value=r.date; $("aName").value=r.name; $("aDetails").value=r.details; $("aType").value=r.type; $("aAmount").value=r.amount;
   $("aSaveBtn").textContent="Save changes"; $("aCancelBtn").hidden=false; $("aFormMsg").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 async function aSave(){
   const msg=$("aFormMsg"); msg.textContent="";
-  const date=$("aDate").value, name=$("aName").value.trim(), type=$("aType").value, amount=toInt($("aAmount").value);
+  const date=$("aDate").value, name=$("aName").value.trim(), details=$("aDetails").value.trim(), type=$("aType").value, amount=toInt($("aAmount").value);
   if (!date) { msg.textContent="Choose a date."; return; }
   if (!name) { msg.textContent="Name is required."; return; }
   if (!type) { msg.textContent="Choose Credit or Debit."; return; }
   if (amount < 1) { msg.textContent="Enter an amount of at least ₹1."; return; }
   const btn=$("aSaveBtn"); btn.disabled=true;
   try {
-    if (aEditing) await updateDoc(doc(db,"accounts",aEditing), {date,name,type,amount});
+    if (aEditing) await updateDoc(doc(db,"accounts",aEditing), {date,name,details,type,amount});
     else {
       const sno = aRows.reduce((m,r)=>Math.max(m,r.sno),0)+1;
-      await addDoc(aCol, {sno,date,name,type,amount});
+      await addDoc(aCol, {sno,date,name,details,type,amount});
     }
     aClearForm(true);
     const {f,t} = aRange();
@@ -788,9 +792,9 @@ function aDownload(name, lines){
 }
 function aSuffix(){ const {f,t}=aRange(); return (f||"start") + "_to_" + (t||"latest"); }
 function aExportCsv(){
-  const lines=["S.No,Date,Name,Type,Credit,Debit"];
+  const lines=["S.No,Date,Name,Details,Type,Credit,Debit"];
   aVisible().sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:a.sno-b.sno).forEach(r =>
-    lines.push([r.sno, csvEsc(r.date), csvEsc(r.name), r.type, r.type==="Credit"?r.amount:"", r.type==="Debit"?r.amount:""].join(",")));
+    lines.push([r.sno, csvEsc(r.date), csvEsc(r.name), csvEsc(r.details), r.type, r.type==="Credit"?r.amount:"", r.type==="Debit"?r.amount:""].join(",")));
   aDownload("accounts_" + aSuffix() + ".csv", lines);
 }
 function aExportDaily(){
@@ -816,7 +820,7 @@ document.querySelectorAll("th[data-ak]").forEach(th => th.onclick=()=>{
   if (aSortKey===k) aSortDir = aSortDir==="asc"?"desc":"asc"; else { aSortKey=k; aSortDir="asc"; }
   aRender();
 });
-["aName","aAmount"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") aSave(); }));
+["aName","aDetails","aAmount"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") aSave(); }));
 
 /* ---------- auth ---------- */
 async function login(){
